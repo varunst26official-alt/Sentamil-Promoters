@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentamil Aura — Vengaivasal | Sentamil Promoters Catalog</title>
+  <style>
+    :root {
+      --viewer-bg: #525659;
+      --paper: #ffffff;
+      --ink: #1a202c;
+      --muted: #4a5568;
+      --light-muted: #718096;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --accent: #164e38;
+      --accent-mid: #1f6b4d;
+      --accent-tint: #f0f7f4;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--viewer-bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.48;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* PDF Viewer Top Toolbar */
+    .viewer-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #323639;
+      color: #f1f5f9;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      font-size: 13px;
+    }
+    .viewer-bar .doc-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .viewer-bar .pill {
+      background: #474c50;
+      color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .viewer-bar .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .viewer-bar a.link-btn {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid #5a6065;
+    }
+    .viewer-bar a.link-btn:hover { background: #474c50; color: #fff; }
+    .viewer-bar button.print-btn {
+      background: var(--accent-mid);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .viewer-bar button.print-btn:hover { background: var(--accent); }
+
+    /* Pages Container */
+    .pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 16px 56px;
+    }
+
+    /* A4 Sheet */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--paper);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+      padding: 18mm 18mm 20mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Running Header & Footer */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      font-size: 8.5pt;
+      color: var(--muted);
+    }
+    .page-header strong {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .page-body { flex: 1; }
+    .page-footer {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: var(--light-muted);
+    }
+
+    /* Cover Page Styling */
+    .cover-page {
+      padding: 0;
+      overflow: hidden;
+    }
+    .cover-band {
+      background: linear-gradient(135deg, #123d2c 0%, #1d5c43 100%);
+      color: #fff;
+      padding: 20mm 20mm 16mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    .cover-logo {
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+    .cover-logo img {
+      height: 76px;
+      width: auto;
+      display: block;
+    }
+    .cover-band .tag {
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+    }
+    .cover-band h1 {
+      margin: 0 0 8px;
+      font-size: 26pt;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+    .cover-band .sub {
+      margin: 0;
+      font-size: 11.5pt;
+      opacity: 0.92;
+    }
+    .cover-content {
+      padding: 14mm 20mm 16mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-preview {
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .hero-preview img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-preview .hero-cap {
+      padding: 6px 10px;
+      font-size: 8.5pt;
+      color: var(--muted);
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Headings */
+    h2.sec-title {
+      margin: 0 0 10px;
+      font-size: 13.5pt;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    h3.sub-title {
+      margin: 14px 0 6px;
+      font-size: 10.5pt;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    p { margin: 0 0 8px; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+      font-size: 9.2pt;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    tr:nth-child(even) td { background: #fafbfc; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      padding: 8px 10px;
+      background: #fcfdfd;
+    }
+    .kpi .k-lbl {
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      color: var(--light-muted);
+      letter-spacing: 0.4px;
+    }
+    .kpi .k-val {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 2px 0;
+    }
+    .kpi .k-sub { font-size: 8pt; color: var(--muted); }
+
+    /* Two-column helper */
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .info-box {
+      background: var(--accent-tint);
+      border: 1px solid #cce3d8;
+      border-left: 4px solid var(--accent);
+      padding: 8px 11px;
+      font-size: 9pt;
+      margin: 8px 0 12px;
+    }
+
+    /* Compact Spec List (Manimangalam Style) */
+    ol.spec-list {
+      margin: 4px 0 10px;
+      padding-left: 18px;
+      font-size: 8.9pt;
+      line-height: 1.42;
+    }
+    ol.spec-list li {
+      margin-bottom: 4px;
+    }
+    ol.spec-list li strong {
+      color: var(--ink);
+    }
+
+    ul.compact { margin: 4px 0 10px; padding-left: 18px; font-size: 9.2pt; }
+    ul.compact li { margin-bottom: 4px; }
+
+    /* Print Rules */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff; }
+      .viewer-bar { display: none; }
+      .pages { padding: 0; gap: 0; }
+      .page {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        max-height: 297mm;
+        padding: 14mm 16mm 14mm;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+      }
+      .page.cover-page { padding: 0; }
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      table { font-size: 8.6pt; margin: 4px 0 8px; }
+      th, td { padding: 4.5px 8px; }
+      h3.sub-title { margin: 9px 0 4px; }
+      ol.spec-list { font-size: 8.5pt; line-height: 1.38; }
+      ol.spec-list li { margin-bottom: 3px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PDF VIEWER BAR -->
+  <div class="viewer-bar">
+    <div class="doc-name">
+      <span>Sentamil_Aura_Vengaivasal_Catalog.pdf</span>
+      <span class="pill">A4 &bull; 6 Pages</span>
+    </div>
+    <div class="actions">
+      <a class="link-btn" href="assets/annai-nagar-layout.pdf" target="_blank">Layout PDF</a>
+      <a class="link-btn" href="assets/Plan-A1-Option-01.pdf" target="_blank">Plan A1 PDF</a>
+      <a class="link-btn" href="assets/Plan-A2-Option-02.pdf" target="_blank">Plan A2 PDF</a>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="pages">
+
+    <!-- ==================== PAGE 1: COVER & PROJECT OVERVIEW ==================== -->
+    <article class="page cover-page">
+      <div class="cover-band">
+        <div>
+          <div class="tag">Sentamil Promoters &bull; Real Estate Excellence</div>
+          <h1>Sentamil Aura — Vengaivasal</h1>
+          <p class="sub">4BHK Duplex Villa &bull; Plot No. A2, Annai Nagar, Vengaivasal Village, Chennai</p>
+        </div>
+        <div class="cover-logo">
+          <img src="assets/sentamil-logo.png" alt="Sentamil Promoters Logo" />
+        </div>
+      </div>
+
+      <div class="cover-content">
+        <div>
+          <h2 class="sec-title">1. Project Overview &amp; Promoter Details</h2>
+          <p><strong>Elevate Your Life at Sentamil Aura, Vengaivasal</strong> &mdash; a contemporary Stilt + First Floor + Terrace 4BHK Duplex Villa in <strong>Annai Nagar, Vengaivasal</strong>, presented by <strong>Sentamil Promoters</strong>.</p>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-lbl">Land Area</div>
+              <div class="k-val">1,028 sq.ft.</div>
+              <div class="k-sub">Plot No. A2, Annai Nagar</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Villa Type</div>
+              <div class="k-val">4BHK Duplex</div>
+              <div class="k-sub">Stilt + 1F + Terrace</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Built-Up Options</div>
+              <div class="k-val">1,892 / 1,940</div>
+              <div class="k-sub">sq.ft. (REV-A2 / A1)</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Frontage</div>
+              <div class="k-val">South-Facing</div>
+              <div class="k-sub">21'-0" Wide Road</div>
+            </div>
+          </div>
+
+          <div class="hero-preview">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#f8fafc;">
+              <img src="assets/elevation-hybrid.jpeg" alt="Sentamil Aura — Hybrid Brick & Stucco Elevation" style="height:225px; width:100%; object-fit:cover; object-position:center 40%;" />
+              <img src="assets/elevation-biophilic.jpeg" alt="Sentamil Aura — Biophilic Wood-Clad Elevation" style="height:225px; width:100%; object-fit:cover; object-position:center 40%;" />
+            </div>
+            <div class="hero-cap">Sentamil Aura, Vengaivasal &mdash; 3D Exterior Elevation Concepts (4BHK Duplex Villa) &bull; <em>Plan &amp; design can be customized as per customer requirements.</em></div>
+          </div>
+
+          <h3 class="sub-title">Promoter &amp; Inquiry Details</h3>
+          <div style="display:grid; grid-template-columns:1fr 130px; gap:12px; align-items:stretch;">
+            <table style="margin:0;">
+              <tbody>
+                <tr><th style="width:30%;">Promoter / Company</th><td><strong>Sentamil Promoters</strong> &mdash; <em>Real Estate Excellence</em></td></tr>
+                <tr><th>Project Name</th><td><strong>Sentamil Aura — Vengaivasal</strong></td></tr>
+                <tr><th>For Inquiries &amp; Site Visit</th><td><strong>8610762557</strong> &nbsp;|&nbsp; <strong>+91 86677 44399</strong></td></tr>
+                <tr><th>Official Website</th><td><a href="https://sentamil-promoters.vercel.app/" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none;">https://sentamil-promoters.vercel.app/</a></td></tr>
+                <tr><th>Catalog Contents</th><td>Pg 1: Overview &bull; Pg 2: Land &amp; Location &bull; Pg 3: Area Statement &bull; Pg 4: Floor Plans &bull; Pg 5: Scope &amp; Specs &bull; Pg 6: Electrical, Exclusions &amp; Schedule-A</td></tr>
+              </tbody>
+            </table>
+            <div style="border:1px solid var(--border); background:#f8fafc; padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+              <div id="catalogQrCode" style="background:#fff; padding:4px; border:1px solid var(--border-light); width:98px; height:98px;"></div>
+              <div style="font-size:7.2pt; font-weight:700; color:var(--accent); margin-top:5px; line-height:1.2;">Scan to View Online</div>
+              <a href="https://sentamil-promoters.vercel.app/" target="_blank" rel="noopener" style="font-size:6.5pt; color:var(--accent); font-weight:600; text-decoration:underline; margin-top:1px; display:inline-block;">sentamil-promoters.vercel.app</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Sentamil Aura — Vengaivasal &bull; Sentamil Promoters</span>
+          <span>Page 1 of 6</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== PAGE 2: LAND & LOCATION DETAILS ==================== -->
+    <article class="page">
+      <div class="page-header">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <img src="assets/sentamil-logo.png" alt="Sentamil Promoters" style="height:24px; width:auto; border-radius:2px;" />
+          <strong>Sentamil Aura — Vengaivasal</strong>
+        </span>
+        <span>Section 2: Land &amp; Location Details</span>
+      </div>
+
+      <div class="page-body">
+        <h2 class="sec-title">2. Land &amp; Location Details</h2>
+        <div class="cols-2">
+          <div>
+            <h3 class="sub-title">A. Site &amp; Survey Identification</h3>
+            <table>
+              <tbody>
+                <tr><th>Layout Name</th><td><strong>Annai Nagar</strong></td></tr>
+                <tr><th>Plot Number</th><td><strong>Plot No. A2</strong></td></tr>
+                <tr><th>Village</th><td>Vengaivasal Village</td></tr>
+                <tr><th>Taluk &amp; District</th><td>Tambaram Taluk, Chengalpet District</td></tr>
+                <tr><th>Survey No.</th><td><strong>S.No. 338/1 (Part) &amp; 339/1 (Part)</strong></td></tr>
+                <tr><th>Local Authority</th><td>St. Thomas Mount Panchayat Union Limits</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="sub-title">B. Plot Geometry &amp; Orientation</h3>
+            <table>
+              <tbody>
+                <tr><th>Land Area / Extent</th><td><strong>1,028 sq.ft.</strong></td></tr>
+                <tr><th>Width (North &amp; South)</th><td>30'-0" (Building width: 27'-0")</td></tr>
+                <tr><th>Depth (East &amp; West)</th><td>33'-6" East / 35'-0" West (30'-7" buildable)</td></tr>
+                <tr><th>Front Taper</th><td>2'-11" on South-West corner</td></tr>
+                <tr><th>Road Frontage</th><td><strong>South-facing</strong> onto <strong>21'-0" Wide Road</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="sub-title">C. Plot Boundaries, Setbacks &amp; Location Connectivity</h3>
+        <table>
+          <thead>
+            <tr><th style="width:20%;">Direction</th><th style="width:14%;">Setback</th><th>Adjacent Boundary (Plot No. A2)</th><th style="width:30%;">Key Connectivity</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>North (Rear)</strong></td><td>1'-6"</td><td><strong>Plot No. A8</strong> (40'-0" &times; 31'-3", 1,255 sq.ft.)</td><td rowspan="2"><strong>Sittalapakkam</strong><br/>1.2 km</td></tr>
+            <tr><td><strong>South (Front)</strong></td><td>1'-6"</td><td><strong>21'-0" Wide Road</strong> (Main Entry / Exit)</td></tr>
+            <tr><td><strong>East (Right)</strong></td><td>1'-6"</td><td><strong>Plot No. A1</strong> (25'-4&frac12;" &times; 64'-9" / 63'-0", 1,735 sq.ft.)</td><td rowspan="2"><strong>Medavakkam</strong><br/>4.0 km</td></tr>
+            <tr><td><strong>West (Left)</strong></td><td>1'-6"</td><td><strong>Plot No. A3</strong> (29'-0" / 29'-3" &times; 35'-0", 1,041 sq.ft.)</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-title">D. Approved Layout Reference (Annai Nagar)</h3>
+        <div style="border:1px solid var(--border); padding:8px; background:#fafbfc; text-align:center;">
+          <img src="assets/annai-nagar-layout.png" alt="Annai Nagar Layout Plan" style="width:100%; max-height:290px; object-fit:contain; border:1px solid var(--border-light); display:block; background:#fff;" />
+          <div style="font-size:8.2pt; color:var(--muted); margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+            <span>Layout of House Site Plots at S.No. 338/1(Part) &amp; 339/1(Part), Vengaivasal Village &mdash; Plot A2 (1,028 sq.ft.)</span>
+            <a href="assets/annai-nagar-layout.pdf" target="_blank" style="color:var(--accent); font-weight:600; text-decoration:none;">Open Full Layout PDF &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>Sentamil Aura — Vengaivasal &bull; Sentamil Promoters (8610762557 | +91 86677 44399)</span>
+        <span>Page 2 of 6</span>
+      </div>
+    </article>
+
+    <!-- ==================== PAGE 3: ARCHITECTURAL PLANS ==================== -->
+    <article class="page">
+      <div class="page-header">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <img src="assets/sentamil-logo.png" alt="Sentamil Promoters" style="height:24px; width:auto; border-radius:2px;" />
+          <strong>Sentamil Aura — Vengaivasal</strong>
+        </span>
+        <span>Section 3: Architectural Floor Plans &amp; Area Statement</span>
+      </div>
+
+      <div class="page-body">
+        <h2 class="sec-title">3. Architectural Floor Plans &amp; Area Statement</h2>
+        <p>Two architectural plan options have been developed for Plot A2, offering flexibility between a 3BHK / dual-unit layout (<strong>REV-A1</strong>) and a spacious 4BHK duplex with balcony (<strong>REV-A2</strong>).</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">Floor / Space</th>
+              <th style="width:21%;">REV-A1 Option-01</th>
+              <th style="width:21%;">REV-A2 Option-02</th>
+              <th>Room Dimensions &amp; Spatial Highlights</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Car Parking (Stilt)</strong></td>
+              <td>226 sq.ft.<br/>(13'-9" &times; 17'-5")</td>
+              <td>205 sq.ft.<br/>(14'-0" &times; 13'-9")</td>
+              <td>Covered stilt parking. REV-A2 includes an entry Foyer (4'-0" &times; 4'-0") with decorative partition.</td>
+            </tr>
+            <tr>
+              <td><strong>Stilt Floor (Living)</strong></td>
+              <td>600 sq.ft.</td>
+              <td>621 sq.ft.</td>
+              <td>
+                <strong>REV-A1:</strong> Bedroom-01 (12'-6"&times;10'-0"), Toilet (7'-0"&times;4'-1"), Dining/Living (18'-1"&times;11'-7"), Kitchen (7'-4"&times;7'-1").<br/>
+                <strong>REV-A2:</strong> Bedroom-01 (12'-6"&times;10'-0"), Toilet (7'-7"&times;4'-0"), Dining/Living (16'-5"&times;11'-7"), Kitchen (8'-8"&times;6'-8"), Foyer (4'-0"&times;4'-0").
+              </td>
+            </tr>
+            <tr>
+              <td><strong>First Floor</strong></td>
+              <td>826 sq.ft.</td>
+              <td>826 sq.ft.</td>
+              <td>
+                <strong>REV-A1 Opt-01:</strong> Master Bed (12'-6"&times;11'-7"), Bed-01 (12'-7"&times;10'-0"), 2 Toilets (7'-0"&times;4'-10"), 2 alcoves (5'-1"&times;4'-10"), Living (12'-7"&times;11'-7"), Kitchen (7'-10"&times;7'-1"), Lobby (6'-6"&times;6'-4").<br/>
+                <strong>REV-A1 Opt-02:</strong> Same bedrooms/toilets without Kitchen; expanded Lobby (15'-6"&times;6'-9").<br/>
+                <strong>REV-A2:</strong> Bed-02 (10'-3"&times;11'-1"), Bed-03 (10'-3"&times;11'-1"), Master Bed-04 (12'-4"&times;10'-0"), 2 Toilets (4'-6"&times;7'-0" &amp; 7'-0"&times;4'-6"), Living (16'-5"&times;7'-3"), <strong>Balcony (5'-0"&times;9'-7")</strong>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Terrace Headroom</strong></td>
+              <td>144 sq.ft.</td>
+              <td>120 sq.ft.</td>
+              <td>Covered staircase headroom leading to Open Terrace.</td>
+            </tr>
+            <tr>
+              <td><strong>OHT</strong></td>
+              <td>144 sq.ft.</td>
+              <td>120 sq.ft.</td>
+              <td>Overhead Water Tank slab.</td>
+            </tr>
+            <tr>
+              <th>Total Built-Up Area</th>
+              <th>1,940 sq.ft.</th>
+              <th>1,892 sq.ft.</th>
+              <th>REV-A1: 3BHK / Dual-Unit &bull; REV-A2: 4BHK Duplex</th>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="info-box">
+          <strong>Layout Highlights:</strong>
+          <ul class="compact" style="margin-bottom:0;">
+            <li><strong>REV-A1 Option-01:</strong> Ideal for extended parking (<code>17'-5"</code> depth) and offers a choice between a second kitchen upstairs or a larger <code>15'-6" &times; 6'-9"</code> family lobby.</li>
+            <li><strong>REV-A2 Option-02:</strong> Maximizes bedroom count (4 bedrooms total) and adds a dedicated <code>5'-0" &times; 9'-7"</code> South-East front balcony plus a welcoming ground-level foyer.</li>
+            <li><strong>Customization:</strong> Both the floor plan and exterior design can be customized as per customer requirements.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>Sentamil Aura — Vengaivasal &bull; Sentamil Promoters (8610762557 | +91 86677 44399)</span>
+        <span>Page 3 of 6</span>
+      </div>
+    </article>
+
+    <!-- ==================== PAGE 4: EMBEDDED FLOOR PLAN DRAWINGS ==================== -->
+    <article class="page">
+      <div class="page-header">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <img src="assets/sentamil-logo.png" alt="Sentamil Promoters" style="height:24px; width:auto; border-radius:2px;" />
+          <strong>Sentamil Aura — Vengaivasal</strong>
+        </span>
+        <span>Section 3B: Architectural CAD Drawings (Plan 1 &amp; Plan 2)</span>
+      </div>
+
+      <div class="page-body">
+        <h2 class="sec-title">3B. Architectural Floor Plan Drawings</h2>
+
+        <div style="border:1px solid var(--border); padding:6px; background:#fafbfc; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:8.8pt;">
+            <strong>Plan 1 — REV-A1 Option-01 (1,940 sq.ft. &bull; Stilt + First Floor Opt-01 &amp; Opt-02)</strong>
+            <a href="assets/Plan-A1-Option-01.pdf" target="_blank" style="color:var(--accent); font-weight:600; text-decoration:none;">Open Full PDF &rarr;</a>
+          </div>
+          <img src="assets/Plan-A1-Option-01.png" alt="Plan 1 — REV-A1 Option-01" style="width:100%; max-height:102mm; object-fit:contain; border:1px solid var(--border-light); display:block; background:#fff;" />
+        </div>
+
+        <div style="border:1px solid var(--border); padding:6px; background:#fafbfc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:8.8pt;">
+            <strong>Plan 2 — REV-A2 Option-02 (1,892 sq.ft. &bull; Stilt + First Floor + Terrace Plan)</strong>
+            <a href="assets/Plan-A2-Option-02.pdf" target="_blank" style="color:var(--accent); font-weight:600; text-decoration:none;">Open Full PDF &rarr;</a>
+          </div>
+          <img src="assets/Plan-A2-Option-02.png" alt="Plan 2 — REV-A2 Option-02" style="width:100%; max-height:102mm; object-fit:contain; border:1px solid var(--border-light); display:block; background:#fff;" />
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>Sentamil Aura — Vengaivasal &bull; Sentamil Promoters (8610762557 | +91 86677 44399)</span>
+        <span>Page 4 of 6</span>
+      </div>
+    </article>
+
+    <!-- ==================== PAGE 5: PROJECT SCOPE & CONSTRUCTION SPECIFICATIONS ==================== -->
+    <article class="page">
+      <div class="page-header">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <img src="assets/sentamil-logo.png" alt="Sentamil Promoters" style="height:24px; width:auto; border-radius:2px;" />
+          <strong>Sentamil Aura — Vengaivasal</strong>
+        </span>
+        <span>Section 4: Scope of Work &amp; Construction Specifications</span>
+      </div>
+
+      <div class="page-body">
+        <h2 class="sec-title">4. Scope of Work &amp; Construction Specifications</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:8%;">S.No.</th>
+              <th style="width:36%;">Work Item</th>
+              <th style="width:28%;">REV-A1 Option-01 (3BHK / Dual)</th>
+              <th style="width:28%;">REV-A2 Option-02 (4BHK Duplex)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>Duplex Construction (Stilt + 1F + Terrace)</strong></td>
+              <td><strong>1,940 Sq.ft.</strong> Built-Up Area</td>
+              <td><strong>1,892 Sq.ft.</strong> Built-Up Area</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>Septic Tank / UG Sump / OHT</strong></td>
+              <td>As per site &amp; plan provision</td>
+              <td>As per site &amp; plan provision</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>Compound Wall &amp; Set-Back Works</strong></td>
+              <td>Plot No. A2 perimeter (1'-6" setbacks)</td>
+              <td>Plot No. A2 perimeter (1'-6" setbacks)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="info-box" style="margin:6px 0 10px;">
+          <strong>Important Notes:</strong>
+          (1) Construction water &amp; electricity to be supplied by owner free of cost.
+          (2) Completion within mutually agreed timeline subject to timely stage payments.
+          (3) Difference in material quality, size, or specification shall be borne by owner.
+          (4) Any additional work will be carried out on mutual agreement.
+        </div>
+
+        <h3 class="sub-title">Construction Specifications</h3>
+        <ol class="spec-list">
+          <li><strong>Foundation &amp; RCC Structure:</strong> Column foundation, Columns, Beams, Roof Slabs, Lintels &amp; Sunshades as per Qualified Structural Engineer design (Footings/Columns M25; Slabs/Beams M20; DPC at parking level). Ceiling height ~10' (9' in toilets).</li>
+          <li><strong>Brickwork &amp; Parapet:</strong> 1st quality red clay bricks. Outer walls 9" thick (1:5 mortar), inner partition walls 4.5" thick (1:4 mortar). Parapet wall 3'-6" height with 4.5" brick wall.</li>
+          <li><strong>Plastering:</strong> Ceiling plastering in 1:3 mortar. Smooth inner plastering and rough outer plastering in cement mortar using quality M-Sand / P-Sand.</li>
+          <li><strong>Main Door:</strong> Teak wood frame (5"&times;3" / 3'-3"&times;7') with Teak wood paneled door, both-side polish, antique fittings &amp; safety grill.</li>
+          <li><strong>Bedroom, Kitchen &amp; Toilet Doors:</strong> Bedrooms: ABS / engineered wood door (35mm shutter, 4"&times;2&frac12;" frame, 3'-0"&times;7'-0"). Toilets: WPC doors (2'-6"&times;7'-0"). Kitchen: 3'-0"&times;7'-0" (Open).</li>
+          <li><strong>Loft &amp; Wardrobes:</strong> One open loft and open wardrobes with Cuddapah (Kadapa) shelves in each bedroom; 4 shelves in kitchen.</li>
+          <li><strong>Windows &amp; Ventilators:</strong> UPVC sliding windows with pinhead glass &amp; M.S. safety grills; UPVC louvered ventilators in toilets.</li>
+          <li><strong>Staircase Railing &amp; Flooring:</strong> Anti-skid tiles or Granite / Sadarahalli flooring for treads, risers &amp; landings with S.S. grills and pipe handrails.</li>
+          <li><strong>Kitchen:</strong> Black Granite (G20) slab with Stainless Steel or Carysil sink (24"&times;18"&times;9"). Ceramic/digital wall tiles up to 2'–4' above platform.</li>
+          <li><strong>Sanitary &amp; Plumbing:</strong> Concealed CPVC pipes for hot/cold water; outer UPVC &amp; PVC pipes. Wash basin (1 per toilet). Common toilet: White IWC, wall mixer, shower &amp; health faucet. Attached toilets: White floor-mount EWC, wall mixer, shower &amp; health faucet.</li>
+          <li><strong>Flooring &amp; Bathrooms:</strong> 600&times;600 mm vitrified tiles for Living &amp; Bedrooms; 1'&times;1' anti-skid tiles for toilets &amp; balcony. Bathroom glazed ceramic wall tiles up to 7' height.</li>
+          <li><strong>Painting:</strong> Exterior: Damp Sheath with 2 coats weatherproof emulsion (Apex). Interior: 2 coats putty, 1 coat primer &amp; 2 coats Premium Emulsion.</li>
+          <li><strong>Waterproofing &amp; Anti-Termite:</strong> Waterproofing for UG sump, toilets &amp; terrace floor. Anti-termite treatment (Chlorpyriphos 20% EC) for foundation inside &amp; outside.</li>
+        </ol>
+      </div>
+
+      <div class="page-footer">
+        <span>Sentamil Aura — Vengaivasal &bull; Sentamil Promoters (8610762557 | +91 86677 44399)</span>
+        <span>Page 5 of 6</span>
+      </div>
+    </article>
+
+    <!-- ==================== PAGE 6: ELECTRICAL, EXCLUSIONS & SCHEDULE-A ==================== -->
+    <article class="page">
+      <div class="page-header">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <img src="assets/sentamil-logo.png" alt="Sentamil Promoters" style="height:24px; width:auto; border-radius:2px;" />
+          <strong>Sentamil Aura — Vengaivasal</strong>
+        </span>
+        <span>Section 5: Electrical Provisions, Extra Cost &amp; Schedule-A</span>
+      </div>
+
+      <div class="page-body">
+        <h2 class="sec-title">5. Electrical Provisions, Exclusions &amp; Schedule-A</h2>
+        <p style="font-size:9pt;">All wiring using insulated copper wire with ISI switches/sockets (Schedule-A) and GI metal boxes. <strong>3-Phase E.B. Connection: By Owner.</strong> Inverter provision wired for selected points (Hall: 1 fan, 1 light, 1 plug; Bedroom: 1 fan, 1 light; Toilet/Kitchen/Balcony: 1 light each).</p>
+
+        <table>
+          <thead>
+            <tr><th style="width:22%;">Room / Area</th><th>Electrical Points Provided</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Living cum Dining</strong></td><td>2–3 light points, 1–2 fan points, 1 TV point, 4 speaker points, 1 internet point, calling bell, 4–5 (5A) sockets + 2 additional 5A sockets</td></tr>
+            <tr><td><strong>Master Bedroom</strong></td><td>2 light points, 1 fan point, 4–5 (5A) sockets, 1 AC point, 1 TV point, 1 internet point, 1 foot lamp</td></tr>
+            <tr><td><strong>Other Bedrooms</strong></td><td>2 light points, 1 fan point, 4–5 (5A) sockets, 1 AC point, 1 internet point, 1 foot lamp</td></tr>
+            <tr><td><strong>Kitchen &amp; Utility</strong></td><td>2 light points, 1 fan point, 2 (5A) sockets, 2–3 (15A) sockets, 1 exhaust/chimney point, Fridge (15A) &amp; Washing Machine (15A)</td></tr>
+            <tr><td><strong>Bathrooms &amp; Balcony</strong></td><td>Bathroom: 1 light, 1 (15A) geyser point, 1 exhaust, 1 mirror light &bull; Balcony &amp; Staircase: Sufficient light points</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-title">Extra Cost (Excluded from Base Scope)</h3>
+        <ul class="compact">
+          <li>Covering wardrobes, loft wooden shutters, marble/mosaic flooring, colour closets, electrical fittings (fans/lights), and balcony grill work.</li>
+          <li>Government fees for Building approval, E.B. service with panel board, and metro water / sewer connection.</li>
+          <li>Elevation textures/design works, full wooden staircase handrail, and terrace weathering course with weathering tiles.</li>
+        </ul>
+
+        <h3 class="sub-title">Schedule-A &mdash; Approved Material Brands</h3>
+        <div class="cols-2">
+          <table>
+            <thead><tr><th style="width:42%;">Material</th><th>Brands</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Steel</strong></td><td>ARS - ISI (Fe500/550)</td></tr>
+              <tr><td><strong>Cement</strong></td><td>Coromandel / Ramco / Chettinad / Zuari</td></tr>
+              <tr><td><strong>Sand</strong></td><td>M-Sand &amp; P-Sand (approved quarries)</td></tr>
+              <tr><td><strong>Bricks</strong></td><td>1st Quality Red Clay Bricks</td></tr>
+              <tr><td><strong>E.W.C, I.W.C &amp; Taps</strong></td><td>Parryware / Hindware / Somany</td></tr>
+              <tr><td><strong>Emulsion &amp; Enamel</strong></td><td>Asian / Nippon / Equivalent</td></tr>
+              <tr><td><strong>Locks &amp; Hardware</strong></td><td>Godrej / Laxmi / Dorset (SS / Antique)</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <thead><tr><th style="width:42%;">Material</th><th>Brands</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Floor &amp; Wall Tiles</strong></td><td>Kajaria / Johnson / Somany</td></tr>
+              <tr><td><strong>Switches</strong></td><td>Anchor Roma / GM / Havells</td></tr>
+              <tr><td><strong>Wire</strong></td><td>Polycab / Orbit / Anchor</td></tr>
+              <tr><td><strong>UPVC &amp; Glass</strong></td><td>Venesta (UPVC) &bull; Saint Gobain (Glass)</td></tr>
+              <tr><td><strong>CPVC Pipes</strong></td><td>Ashirvad / Astral / Prince</td></tr>
+              <tr><td><strong>PVC Pipes</strong></td><td>Astral / Prince / Finolex</td></tr>
+              <tr><td><strong>Inquiries</strong></td><td>8610762557 | +91 86677 44399</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>Sentamil Aura — Vengaivasal &bull; Sentamil Promoters (8610762557 | +91 86677 44399)</span>
+        <span>Page 6 of 6</span>
+      </div>
+    </article>
+
+  </div>
+
+  <script>
+    (function renderCatalogQr() {
+      const container = document.getElementById("catalogQrCode");
+      if (!container) return;
+      const targetUrl = "https://sentamil-promoters.vercel.app/";
+
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      for (let i = 0, x = 1; i < 255; i++) {
+        EXP[i] = x;
+        EXP[i + 255] = x;
+        LOG[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      }
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+      function rsEncode(data, ecLen) {
+        let gen = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          const root = EXP[i];
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], root);
+          }
+          gen = next;
+        }
+        const rem = new Uint8Array(ecLen);
+        for (const b of data) {
+          const factor = b ^ rem[0];
+          rem.copyWithin(0, 1);
+          rem[ecLen - 1] = 0;
+          for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+        return rem;
+      }
+
+      const bytes = new TextEncoder().encode(targetUrl);
+      // Version 3, EC Level L (70 total codewords, 55 data, 15 EC)
+      const ver = 3, totalCW = 70, ecPerBlk = 15, dataCW = 55, alignPos = [6, 22];
+      const size = ver * 4 + 17;
+
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      const padBytes = [0xec, 0x11];
+      for (let i = 0; bits.length < dataCW * 8; i++) pushBits(padBytes[i % 2], 8);
+
+      const rawData = new Uint8Array(dataCW);
+      for (let i = 0; i < dataCW; i++) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+        rawData[i] = v;
+      }
+      const ecData = rsEncode(rawData, ecPerBlk);
+      const finalCW = [...rawData, ...ecData];
+
+      const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+      const setFunc = (r, c, v) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          mat[r][c] = v;
+          isFunc[r][c] = 1;
+        }
+      };
+
+      function drawFinder(r0, c0) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const onEdge = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setFunc(r0 + dr, c0 + dc, inBox && (onEdge || inCore) ? 1 : 0);
+          }
+        }
+      }
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0 ? 1 : 0);
+        setFunc(i, 6, i % 2 === 0 ? 1 : 0);
+      }
+      setFunc(size - 8, 8, 1);
+
+      for (const r of alignPos) {
+        for (const c of alignPos) {
+          if (isFunc[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const val = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0) ? 1 : 0;
+              setFunc(r + dr, c + dc, val);
+            }
+          }
+        }
+      }
+
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          isFunc[8][i] = 1;
+          isFunc[i][8] = 1;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        isFunc[8][size - 1 - i] = 1;
+        if (i < 7) isFunc[size - 1 - i][8] = 1;
+      }
+
+      let bitIdx = 0;
+      const totalBits = finalCW.length * 8;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c--;
+        for (let i = 0; i < size; i++) {
+          const upward = ((size - 1 - c) >> 1) % 2 === 0;
+          const r = upward ? size - 1 - i : i;
+          for (let dc = 0; dc < 2; dc++) {
+            const col = c - dc;
+            if (!isFunc[r][col]) {
+              let bit = 0;
+              if (bitIdx < totalBits) {
+                bit = (finalCW[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+              mat[r][col] = bit ^ ((r + col) % 2 === 0 ? 1 : 0);
+            }
+          }
+        }
+      }
+
+      const fmt = 0x77c4;
+      for (let i = 0; i < 15; i++) {
+        const bit = (fmt >> i) & 1;
+        if (i < 6) mat[i][8] = bit;
+        else if (i < 8) mat[i + 1][8] = bit;
+        else mat[size - 15 + i][8] = bit;
+
+        if (i < 8) mat[8][size - 1 - i] = bit;
+        else if (i < 9) mat[8][7] = bit;
+        else mat[8][14 - i] = bit;
+      }
+
+      let paths = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (mat[r][c] === 1) paths += `M${c},${r}h1v1h-1z`;
+        }
+      }
+      container.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" style="width:100%;height:100%;display:block;" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/><path d="${paths}" fill="#121212"/></svg>`;
+    })();
+  </script>
+</body>
+</html>

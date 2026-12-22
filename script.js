@@ -1,372 +1,103 @@
-// Dynamic Copyright Year
+// Copyright Year
 const yearEl = document.getElementById("year");
 if (yearEl) {
   yearEl.textContent = new Date().getFullYear();
 }
 
-// Honour the OS "reduce motion" setting: no auto-rotating carousels.
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+// Mobile Menu Drawer
+const menuToggle = document.getElementById("menuToggle");
+const siteNav = document.getElementById("siteNav");
 
-// Mobile Menu Navigation & Drawer
-const menuToggle = document.getElementById("menuToggle") || document.querySelector(".menu-toggle");
-const nav = document.getElementById("siteNav") || document.querySelector(".nav");
-const navLinks = document.querySelectorAll(".nav a");
-
-function closeMobileMenu() {
-  if (nav && nav.classList.contains("open")) {
-    nav.classList.remove("open");
-    if (menuToggle) {
-      menuToggle.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open menu");
-    }
+function closeNav() {
+  if (siteNav && siteNav.classList.contains("open")) {
+    siteNav.classList.remove("open");
+    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
     document.body.style.overflow = "";
   }
 }
 
-if (menuToggle && nav) {
-  menuToggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const isOpen = nav.classList.toggle("open");
-    menuToggle.classList.toggle("open", isOpen);
+if (menuToggle && siteNav) {
+  menuToggle.addEventListener("click", () => {
+    const isOpen = siteNav.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", String(isOpen));
-    menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
     document.body.style.overflow = isOpen ? "hidden" : "";
   });
 
-  // Close the drawer when the viewport grows past the mobile breakpoint
-  window.matchMedia("(min-width: 851px)").addEventListener("change", (e) => {
-    if (e.matches) closeMobileMenu();
-  });
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      closeMobileMenu();
-    });
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!nav.contains(e.target) && !menuToggle.contains(e.target)) {
-      closeMobileMenu();
-    }
+  siteNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeNav);
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      closeMobileMenu();
-    }
+    if (e.key === "Escape") closeNav();
   });
 }
 
-// Hero Image Carousel
+// Hero Gallery Carousel
 const carousel = document.getElementById("heroCarousel");
 if (carousel) {
   const slides = carousel.querySelectorAll(".carousel-slide");
   const tag = document.getElementById("carouselTag");
   const prevBtn = document.getElementById("carouselPrev");
   const nextBtn = document.getElementById("carouselNext");
-  const indicatorsContainer = document.getElementById("carouselIndicators");
-  let currentIndex = 0;
-  let autoPlayTimer = null;
-  const AUTO_PLAY_DELAY = 5000;
+  let idx = 0;
 
-  // Build pagination indicators
-  slides.forEach((_, i) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = `carousel-dot${i === 0 ? " active" : ""}`;
-    dot.setAttribute("aria-label", `Slide ${i + 1}`);
-    dot.addEventListener("click", () => {
-      goToSlide(i);
-      resetAutoPlay();
-    });
-    indicatorsContainer.appendChild(dot);
-  });
-
-  const dots = indicatorsContainer.querySelectorAll(".carousel-dot");
-
-  function goToSlide(index) {
-    slides[currentIndex].classList.remove("active");
-    if (dots[currentIndex]) {
-      dots[currentIndex].classList.remove("active");
-    }
-
-    currentIndex = (index + slides.length) % slides.length;
-
-    slides[currentIndex].classList.add("active");
-    if (dots[currentIndex]) {
-      dots[currentIndex].classList.add("active");
-    }
-
-    const title = slides[currentIndex].getAttribute("data-title") || "";
-    const slideNumber = String(currentIndex + 1).padStart(2, "0");
-    const totalSlides = String(slides.length).padStart(2, "0");
+  function showSlide(nextIdx) {
+    slides[idx].classList.remove("active");
+    idx = (nextIdx + slides.length) % slides.length;
+    slides[idx].classList.add("active");
     if (tag) {
-      tag.innerHTML = `${slideNumber} / ${totalSlides} &bull; ${title}`;
+      const title = slides[idx].getAttribute("data-title") || "";
+      tag.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} • ${title}`;
     }
   }
 
-  function nextSlide() {
-    goToSlide(currentIndex + 1);
-  }
+  if (prevBtn) prevBtn.addEventListener("click", () => showSlide(idx - 1));
+  if (nextBtn) nextBtn.addEventListener("click", () => showSlide(idx + 1));
 
-  function prevSlide() {
-    goToSlide(currentIndex - 1);
-  }
-
-  if (prevBtn) {
-    prevBtn.addEventListener("click", () => {
-      prevSlide();
-      resetAutoPlay();
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!prefersReduced) {
+    let timer = setInterval(() => showSlide(idx + 1), 5000);
+    carousel.addEventListener("mouseenter", () => clearInterval(timer));
+    carousel.addEventListener("mouseleave", () => {
+      clearInterval(timer);
+      timer = setInterval(() => showSlide(idx + 1), 5000);
     });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener("click", () => {
-      nextSlide();
-      resetAutoPlay();
-    });
-  }
-
-  function startAutoPlay() {
-    stopAutoPlay();
-    autoPlayTimer = setInterval(nextSlide, AUTO_PLAY_DELAY);
-  }
-
-  function stopAutoPlay() {
-    if (autoPlayTimer) {
-      clearInterval(autoPlayTimer);
-      autoPlayTimer = null;
-    }
-  }
-
-  function resetAutoPlay() {
-    stopAutoPlay();
-    startAutoPlay();
-  }
-
-  carousel.addEventListener("mouseenter", stopAutoPlay);
-  carousel.addEventListener("mouseleave", startAutoPlay);
-
-  // Touch Swipe Support
-  let touchStartX = 0;
-  let touchEndX = 0;
-
-  carousel.addEventListener(
-    "touchstart",
-    (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    },
-    { passive: true }
-  );
-
-  carousel.addEventListener(
-    "touchend",
-    (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 40) {
-        if (diff > 0) {
-          nextSlide();
-        } else {
-          prevSlide();
-        }
-        resetAutoPlay();
-      }
-    },
-    { passive: true }
-  );
-
-  // Keyboard navigation
-  carousel.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") {
-      prevSlide();
-      resetAutoPlay();
-    } else if (e.key === "ArrowRight") {
-      nextSlide();
-      resetAutoPlay();
-    }
-  });
-
-  if (!prefersReducedMotion.matches) {
-    startAutoPlay();
   }
 }
 
-// Project Feature Highlights Carousel
-const featureCarousel = document.getElementById("featureCarousel");
-if (featureCarousel) {
-  const tabs = featureCarousel.querySelectorAll(".feature-tab");
-  const slides = featureCarousel.querySelectorAll(".feature-slide");
-  const prevBtn = document.getElementById("featurePrev");
-  const nextBtn = document.getElementById("featureNext");
-  const currentIdxEl = document.getElementById("featureCurrentIndex");
-  const currentTitleEl = document.getElementById("featureCurrentTitle");
-  let currentIdx = 0;
-  let featureTimer = null;
-  const ROTATE_INTERVAL = 4500;
+// Reusable Tab Switcher Helper
+function bindTabs(tabSelector, paneSelector, attrName) {
+  const tabs = document.querySelectorAll(tabSelector);
+  const panes = document.querySelectorAll(paneSelector);
+  if (!tabs.length || !panes.length) return;
 
-  const titles = [
-    "Prime Location",
-    "Metro Proximity",
-    "4BHK Luxury Vibe",
-    "Unbeatable Value",
-    "Family Hub",
-    "Direct Developer Deal"
-  ];
-
-  function showFeature(index) {
-    if (tabs[currentIdx]) {
-      tabs[currentIdx].classList.remove("active");
-      tabs[currentIdx].setAttribute("aria-selected", "false");
-    }
-    if (slides[currentIdx]) {
-      slides[currentIdx].classList.remove("active");
-    }
-
-    currentIdx = (index + slides.length) % slides.length;
-
-    if (tabs[currentIdx]) {
-      tabs[currentIdx].classList.add("active");
-      tabs[currentIdx].setAttribute("aria-selected", "true");
-      tabs[currentIdx].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
-    if (slides[currentIdx]) {
-      slides[currentIdx].classList.add("active");
-    }
-
-    if (currentIdxEl) {
-      currentIdxEl.textContent = String(currentIdx + 1).padStart(2, "0");
-    }
-    if (currentTitleEl) {
-      currentTitleEl.textContent = titles[currentIdx] || "";
-    }
-  }
-
-  function nextFeature() {
-    showFeature(currentIdx + 1);
-  }
-
-  function prevFeature() {
-    showFeature(currentIdx - 1);
-  }
-
-  tabs.forEach((tab, i) => {
+  tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      showFeature(i);
-      resetFeatureTimer();
+      const target = tab.getAttribute(attrName);
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      panes.forEach((p) => {
+        p.classList.toggle("active", p.getAttribute(attrName.replace("tab", "pane")) === target);
+      });
     });
-  });
-
-  if (prevBtn) {
-    prevBtn.addEventListener("click", () => {
-      prevFeature();
-      resetFeatureTimer();
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener("click", () => {
-      nextFeature();
-      resetFeatureTimer();
-    });
-  }
-
-  function startFeatureTimer() {
-    stopFeatureTimer();
-    featureTimer = setInterval(nextFeature, ROTATE_INTERVAL);
-  }
-
-  function stopFeatureTimer() {
-    if (featureTimer) {
-      clearInterval(featureTimer);
-      featureTimer = null;
-    }
-  }
-
-  function resetFeatureTimer() {
-    stopFeatureTimer();
-    startFeatureTimer();
-  }
-
-  featureCarousel.addEventListener("mouseenter", stopFeatureTimer);
-  featureCarousel.addEventListener("mouseleave", startFeatureTimer);
-
-  // Touch Swipe for Feature Carousel
-  let fTouchStartX = 0;
-  featureCarousel.addEventListener(
-    "touchstart",
-    (e) => {
-      fTouchStartX = e.changedTouches[0].screenX;
-    },
-    { passive: true }
-  );
-
-  featureCarousel.addEventListener(
-    "touchend",
-    (e) => {
-      const diff = fTouchStartX - e.changedTouches[0].screenX;
-      if (Math.abs(diff) > 40) {
-        if (diff > 0) nextFeature();
-        else prevFeature();
-        resetFeatureTimer();
-      }
-    },
-    { passive: true }
-  );
-
-  if (!prefersReducedMotion.matches) {
-    startFeatureTimer();
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Sticky Header Shrink + Active Nav Link (Scroll Spy)
-// ---------------------------------------------------------------------------
-const header = document.querySelector(".site-header");
-const spyLinks = Array.from(document.querySelectorAll('.nav > a[href^="#"]'));
-const spySections = spyLinks
-  .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
-  .filter(Boolean);
-
-let scrollTicking = false;
-
-function handleScroll() {
-  if (!header) return;
-
-  const y = window.scrollY || window.pageYOffset;
-  header.classList.toggle("scrolled", y > 40);
-
-  if (!spySections.length) return;
-
-  // Account for the sticky header when deciding which section is "in view"
-  const offset = y + (header.offsetHeight || 0) + 100;
-  let activeIndex = 0;
-
-  spySections.forEach((section, i) => {
-    if (section.offsetTop <= offset) activeIndex = i;
-  });
-
-  // Bottom of page: always highlight the final link
-  if (window.innerHeight + y >= document.body.offsetHeight - 2) {
-    activeIndex = spySections.length - 1;
-  }
-
-  spyLinks.forEach((link, i) => {
-    link.classList.toggle("active", i === activeIndex);
   });
 }
 
-function onScroll() {
-  if (scrollTicking) return;
-  scrollTicking = true;
-  window.requestAnimationFrame(() => {
-    handleScroll();
-    scrollTicking = false;
+bindTabs(".plan-switch-btn", ".plan-pane", "data-plan-tab");
+bindTabs(".spec-tab", ".spec-tab-pane", "data-spec-tab");
+
+// WhatsApp Site Visit Inquiry Form
+const visitForm = document.getElementById("visitForm");
+if (visitForm) {
+  visitForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("visitorName")?.value.trim() || "";
+    const phone = document.getElementById("visitorPhone")?.value.trim() || "";
+    const plan = document.getElementById("planChoice")?.value || "";
+    const msg = `Hi Varun, I'm ${name} (${phone}). I'm interested in Sentamil Aura, Vengaivasal — ${plan}. Please share site visit availability.`;
+    window.open(`https://wa.me/918610762557?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   });
 }
-
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onScroll, { passive: true });
-handleScroll();
-
