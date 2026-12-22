@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sentamil-promoters.vercel.app/sitemap.xml
